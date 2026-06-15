@@ -142,3 +142,27 @@ input[type=range]::-webkit-slider-thumb {
 input[type=range]::-webkit-slider-thumb:hover {
   background: #ffffff;
 }
+
+.setting-select {
+  pointer-events: auto;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.setting-select:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.setting-select option {
+  background: #1a1a2e;
+  color: rgba(255, 255, 255, 0.85);
+}

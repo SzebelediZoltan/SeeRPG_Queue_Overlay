@@ -1,7 +1,9 @@
 const ns = require('node-screenshots')
 const Tesseract = require('tesseract.js')
 
-const QUEUE_REGEX = /(\d+)\s*j[aá]t[eé]kos/i
+const QUEUE_REGEX_HU = /(\d+)\s*j[aá]t[eé]kos/i
+const QUEUE_REGEX_EN = /(\d+)\s*player/i
+const FALLBACK_REGEX = /\b(\d+)\b/
 
 const CROP_PCT = {
   left: 0.344,
@@ -80,7 +82,7 @@ class OCRReader {
         rectangle: crop
       })
 
-      const match = data.text.match(QUEUE_REGEX)
+      const match = data.text.match(QUEUE_REGEX_HU) || data.text.match(QUEUE_REGEX_EN) || data.text.match(FALLBACK_REGEX)
       if (match) {
         const pos = parseInt(match[1], 10)
         if (!isNaN(pos) && this.onUpdate) {
