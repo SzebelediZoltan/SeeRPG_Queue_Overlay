@@ -1,10 +1,11 @@
 {
   "name": "seerpg_queue_overlay",
   "version": "1.0.0",
-  "description": "Egy minimalista, mindig felül lévő (Always on Top) asztali overlay alkalmazás, amely élőben mutatja a SeeRPG FiveM várólistájában elfoglalt aktuális helyezésedet a logfájlok biztonságos elemzésével.",
+  "description": "Egy minimalista, mindig felül lévő (Always on Top) asztali overlay alkalmazás, amely élőben mutatja a SeeRPG FiveM várólistájában elfoglalt aktuális helyezésedet.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "build": "electron-builder --win portable",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -20,10 +21,32 @@
   },
   "homepage": "https://github.com/SzebelediZoltan/SeeRPG_Queue_Overlay#readme",
   "devDependencies": {
-    "electron": "^42.4.0"
+    "electron": "^42.4.0",
+    "electron-builder": "^25.1.8"
   },
   "dependencies": {
     "node-screenshots": "^0.2.8",
     "tesseract.js": "^7.0.0"
+  },
+  "build": {
+    "appId": "hu.seerpg.queue-overlay",
+    "productName": "SeeRPG Queue Overlay",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "ocr-reader.js",
+      "settings-store.js",
+      "renderer/**/*",
+      "node_modules/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    },
+    "portable": {
+      "artifactName": "SeeRPG_Queue_Overlay_${version}.exe"
+    }
   }
 }
