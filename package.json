@@ -22,7 +22,7 @@
   "homepage": "https://github.com/SzebelediZoltan/SeeRPG_Queue_Overlay#readme",
   "devDependencies": {
     "electron": "^42.4.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^26.15.3"
   },
   "dependencies": {
     "node-screenshots": "^0.2.8",
@@ -43,6 +43,7 @@
       "node_modules/**/*"
     ],
     "win": {
+      "icon": "SeeRPG.ico",
       "target": "portable"
     },
     "portable": {
