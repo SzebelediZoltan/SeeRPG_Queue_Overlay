@@ -1,5 +1,6 @@
 const ns = require('node-screenshots')
 const Tesseract = require('tesseract.js')
+const { execSync } = require('child_process')
 
 const QUEUE_REGEX_HU = /(\d+)\s*j[aá]t[eé]kos/i
 const QUEUE_REGEX_EN = /(\d+)\s*player/i
@@ -10,6 +11,18 @@ const CROP_PCT = {
   top: 0.37,
   width: 0.312,
   height: 0.26
+}
+
+function isGtaRunning () {
+  try {
+    const out = execSync('tasklist /FI "IMAGENAME eq GTA5.exe" /NH', {
+      encoding: 'utf-8',
+      timeout: 2000
+    })
+    return out.includes('GTA5.exe')
+  } catch {
+    return false
+  }
 }
 
 class OCRReader {
@@ -75,6 +88,7 @@ class OCRReader {
     if (!this._running) return
 
     let connected = false
+    let inGame = false
     let position = null
 
     try {
@@ -82,13 +96,17 @@ class OCRReader {
       connected = result.fromFivem
 
       if (connected) {
-        const { data } = await this._worker.recognize(result.img, {
-          rectangle: result.crop
-        })
-        const match = data.text.match(QUEUE_REGEX_HU) || data.text.match(QUEUE_REGEX_EN) || data.text.match(FALLBACK_REGEX)
-        if (match) {
-          const pos = parseInt(match[1], 10)
-          if (!isNaN(pos)) position = pos
+        inGame = isGtaRunning()
+
+        if (!inGame) {
+          const { data } = await this._worker.recognize(result.img, {
+            rectangle: result.crop
+          })
+          const match = data.text.match(QUEUE_REGEX_HU) || data.text.match(QUEUE_REGEX_EN) || data.text.match(FALLBACK_REGEX)
+          if (match) {
+            const pos = parseInt(match[1], 10)
+            if (!isNaN(pos)) position = pos
+          }
         }
       }
     } catch (err) {
@@ -96,7 +114,7 @@ class OCRReader {
     }
 
     if (this._callback) {
-      this._callback({ connected, position })
+      this._callback({ connected, inGame, position })
     }
 
     this._timer = setTimeout(() => this._tick(), this.interval)

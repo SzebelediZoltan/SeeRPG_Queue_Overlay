@@ -18,18 +18,19 @@ btnCollapse.addEventListener('click', () => {
 })
 
 window.electronAPI.onOverlayUpdate((data) => {
-  overlay.classList.toggle('connected', data.connected)
-  overlay.classList.toggle('waiting', !data.connected)
-
-  if (data.connected) {
+  if (data.inGame) {
+    overlay.classList.remove('waiting')
+    overlay.classList.add('connected')
     labelEl.textContent = 'Csatlakozva'
+    positionEl.textContent = ''
+  } else if (data.connected) {
+    overlay.classList.remove('connected', 'waiting')
+    labelEl.textContent = 'Pozíció'
+    positionEl.textContent = data.position !== null ? data.position : '--'
   } else {
+    overlay.classList.remove('connected')
+    overlay.classList.add('waiting')
     labelEl.textContent = 'Várakozás...'
-  }
-
-  if (data.position !== null) {
-    positionEl.textContent = data.position
-  } else {
     positionEl.textContent = '--'
   }
 })
