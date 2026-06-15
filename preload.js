@@ -9,5 +9,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   openSettings: () => {
     ipcRenderer.send('open-settings')
+  },
+  setPosition: (position) => {
+    ipcRenderer.send('set-position', position)
+  },
+  getPosition: () => {
+    return ipcRenderer.invoke('get-position')
   }
 })

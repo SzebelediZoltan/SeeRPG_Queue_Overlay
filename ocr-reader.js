@@ -3,6 +3,13 @@ const Tesseract = require('tesseract.js')
 
 const QUEUE_REGEX = /(\d+)\s*j[aá]t[eé]kos/i
 
+const CROP_PCT = {
+  left: 0.344,
+  top: 0.37,
+  width: 0.312,
+  height: 0.26
+}
+
 class OCRReader {
   constructor (options = {}) {
     this.interval = options.interval || 8000
@@ -10,7 +17,6 @@ class OCRReader {
     this._timer = null
     this._running = false
     this._worker = null
-    this._crop = options.crop || { left: 880, top: 400, width: 800, height: 280 }
   }
 
   onQueueUpdate (callback) {
@@ -31,7 +37,17 @@ class OCRReader {
 
     if (fivem && !fivem.isMinimized()) {
       const cap = fivem.captureImageSync()
-      return cap.toPngSync()
+      const w = fivem.width()
+      const h = fivem.height()
+      return {
+        img: cap.toPngSync(),
+        crop: {
+          left: Math.round(w * CROP_PCT.left),
+          top: Math.round(h * CROP_PCT.top),
+          width: Math.round(w * CROP_PCT.width),
+          height: Math.round(h * CROP_PCT.height)
+        }
+      }
     }
 
     const monitors = ns.Monitor.all()
@@ -39,17 +55,20 @@ class OCRReader {
       try { return m.isPrimary() } catch { return false }
     }) || monitors[0]
     const cap = monitor.captureImageSync()
-    return cap.toPngSync()
+    return {
+      img: cap.toPngSync(),
+      crop: { left: 880, top: 400, width: 800, height: 280 }
+    }
   }
 
   async _tick () {
     if (!this._running) return
 
     try {
-      const img = this._capture()
+      const { img, crop } = this._capture()
 
       const { data } = await this._worker.recognize(img, {
-        rectangle: this._crop
+        rectangle: crop
       })
 
       const match = data.text.match(QUEUE_REGEX)

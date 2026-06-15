@@ -1,24 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hu">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Settings</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #1a1a2e;
-      color: #e0e0e0;
-      padding: 20px;
-    }
-    h1 { font-size: 18px; margin-bottom: 16px; color: #fff; }
-    p { font-size: 13px; color: rgba(255,255,255,0.6); }
-  </style>
+  <link rel="stylesheet" href="settings.css">
+  <title>Beállítások</title>
 </head>
 <body>
-  <h1>Settings</h1>
-  <p>Settings will be added here later.</p>
+  <div id="settings-overlay">
+    <div id="settings-header">
+      <span>Beállítások</span>
+      <button id="btn-close-settings">&times;</button>
+    </div>
+    <div id="settings-body">
+      <div class="setting-section">
+        <div class="setting-label">Overlay pozíció</div>
+        <div id="position-row">
+          <button class="pos-btn" data-pos="top-left">Bal felül</button>
+          <button class="pos-btn active" data-pos="top-right">Jobb felül</button>
+          <button class="pos-btn" data-pos="bottom-left">Bal alul</button>
+          <button class="pos-btn" data-pos="bottom-right">Jobb alul</button>
+        </div>
+      </div>
+    </div>
+  </div>
   <script src="settings.js"></script>
 </body>
 </html>
