@@ -23,7 +23,7 @@
     "electron": "^42.4.0"
   },
   "dependencies": {
-    "screenshot-desktop": "^1.15.4",
+    "node-screenshots": "^0.2.8",
     "tesseract.js": "^7.0.0"
   }
 }

@@ -1,4 +1,4 @@
-const screenshot = require('screenshot-desktop')
+const ns = require('node-screenshots')
 const Tesseract = require('tesseract.js')
 
 const QUEUE_REGEX = /(\d+)\s*j[aá]t[eé]kos/i
@@ -23,16 +23,30 @@ class OCRReader {
     this._tick()
   }
 
+  _capture () {
+    const windows = ns.Window.all()
+    const fivem = windows.find(w => {
+      try { return w.title().includes('FiveM') } catch { return false }
+    })
+
+    if (fivem && !fivem.isMinimized()) {
+      const cap = fivem.captureImageSync()
+      return cap.toPngSync()
+    }
+
+    const monitors = ns.Monitor.all()
+    const monitor = monitors.find(m => {
+      try { return m.isPrimary() } catch { return false }
+    }) || monitors[0]
+    const cap = monitor.captureImageSync()
+    return cap.toPngSync()
+  }
+
   async _tick () {
     if (!this._running) return
 
     try {
-      let img
-      try {
-        img = await screenshot({ dda: true })
-      } catch {
-        img = await screenshot()
-      }
+      const img = this._capture()
 
       const { data } = await this._worker.recognize(img, {
         rectangle: this._crop
