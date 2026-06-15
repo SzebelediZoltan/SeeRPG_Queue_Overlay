@@ -27,16 +27,11 @@ class OCRReader {
   }
 
   async start () {
-    console.log('[OCRReader] Starting with lang:', this.lang)
     try {
       this._worker = await Tesseract.createWorker(this.lang)
-      console.log('[OCRReader] Worker created for lang:', this.lang)
     } catch (err) {
-      console.error('[OCRReader] Failed to create worker for lang:', this.lang, err.message)
-      console.log('[OCRReader] Retrying with fallback lang: hun')
       this.lang = 'hun'
       this._worker = await Tesseract.createWorker('hun')
-      console.log('[OCRReader] Fallback worker created')
     }
     this._running = true
     this._tick()
@@ -107,7 +102,6 @@ class OCRReader {
   }
 
   stop () {
-    console.log('[OCRReader] Stopping')
     this._running = false
     if (this._timer) clearTimeout(this._timer)
     if (this._worker) {

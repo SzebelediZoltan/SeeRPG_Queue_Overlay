@@ -23,14 +23,28 @@ body {
 }
 
 #overlay.collapsed {
-  width: 80px;
-  height: 60px;
-  border-radius: 30px;
-  justify-content: center;
+  width: 130px;
+  height: 52px;
+  border-radius: 26px;
+  flex-direction: row;
   align-items: center;
+  padding: 0 12px 0 16px;
 }
 
 #overlay.collapsed #top-bar {
+  display: flex;
+  flex-direction: row;
+  height: auto;
+  padding: 0;
+  gap: 2px;
+  order: 1;
+}
+
+#overlay.collapsed #top-bar-spacer {
+  display: none;
+}
+
+#overlay.collapsed #btn-settings {
   display: none;
 }
 
@@ -39,11 +53,13 @@ body {
 }
 
 #overlay.collapsed #content {
+  flex: none;
   margin-top: 0;
+  margin-right: auto;
 }
 
 #overlay.collapsed #position {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 #top-bar {

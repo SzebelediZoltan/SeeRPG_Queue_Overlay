@@ -5,8 +5,8 @@ const { SettingsStore } = require('./settings-store')
 
 const WIN_W = 240
 const WIN_H = 130
-const COLLAPSED_W = 80
-const COLLAPSED_H = 60
+const COLLAPSED_W = 130
+const COLLAPSED_H = 52
 const MARGIN = 10
 
 let mainWindow
@@ -59,9 +59,9 @@ function toggleCollapsed () {
   }
 }
 
-function restartOCR (options) {
+function restartOCR (interval) {
   if (ocrReader) ocrReader.stop()
-  ocrReader = new OCRReader(options)
+  ocrReader = new OCRReader({ interval, lang: 'hun' })
   ocrReader.onQueueUpdate((position) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('queue-update', position)
@@ -88,14 +88,14 @@ function createWindow () {
 
   mainWindow.loadFile('renderer/index.html')
   mainWindow.setIgnoreMouseEvents(false)
+  mainWindow.setAlwaysOnTop(true, 'screen-saver')
 
   const savedPos = settingsStore.get('overlayPosition')
   applyPosition(savedPos)
   applyOpacity(settingsStore.get('overlayOpacity'))
 
   const interval = settingsStore.get('ocrInterval')
-  const lang = settingsStore.get('ocrLanguage')
-  restartOCR({ interval, lang })
+  restartOCR(interval)
 }
 
 function createSettingsWindow () {
@@ -153,11 +153,8 @@ ipcMain.on('set-settings', (_event, updates) => {
 
   if (updates.overlayPosition) applyPosition(updates.overlayPosition)
   if (updates.overlayOpacity) applyOpacity(updates.overlayOpacity)
-  if (updates.ocrInterval || updates.ocrLanguage) {
-    const interval = updates.ocrInterval || settingsStore.get('ocrInterval')
-    const lang = updates.ocrLanguage || settingsStore.get('ocrLanguage')
-    console.log('[main] restartOCR with lang:', lang, 'interval:', interval)
-    restartOCR({ interval, lang })
+  if (updates.ocrInterval) {
+    restartOCR(updates.ocrInterval)
   }
 })
 

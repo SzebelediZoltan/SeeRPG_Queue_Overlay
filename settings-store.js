@@ -3,7 +3,6 @@ const path = require('path')
 
 const DEFAULTS = {
   ocrInterval: 8000,
-  ocrLanguage: 'hun',
   overlayOpacity: 0.85,
   overlayPosition: 'top-right'
 }

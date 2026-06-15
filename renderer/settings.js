@@ -4,7 +4,6 @@ const sliderInterval = document.getElementById('slider-interval')
 const intervalValue = document.getElementById('interval-value')
 const sliderOpacity = document.getElementById('slider-opacity')
 const opacityValue = document.getElementById('opacity-value')
-const selectLanguage = document.getElementById('select-language')
 
 btnClose.addEventListener('click', () => {
   window.close()
@@ -46,10 +45,5 @@ window.electronAPI.getSettings().then((settings) => {
   sliderOpacity.addEventListener('change', () => {
     const val = parseInt(sliderOpacity.value, 10)
     window.electronAPI.setSettings({ overlayOpacity: val / 100 })
-  })
-
-  selectLanguage.value = settings.ocrLanguage
-  selectLanguage.addEventListener('change', () => {
-    window.electronAPI.setSettings({ ocrLanguage: selectLanguage.value })
   })
 })
