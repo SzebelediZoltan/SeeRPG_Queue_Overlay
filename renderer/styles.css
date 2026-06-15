@@ -20,6 +20,15 @@ body {
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(4px);
+  transition: border-color 0.3s;
+}
+
+#overlay.connected {
+  border-color: rgba(0, 255, 100, 0.5);
+}
+
+#overlay.waiting {
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 #overlay.collapsed {

@@ -16,14 +16,14 @@ class OCRReader {
   constructor (options = {}) {
     this.interval = options.interval || 8000
     this.lang = options.lang || 'hun'
-    this.onUpdate = null
+    this._callback = null
     this._timer = null
     this._running = false
     this._worker = null
   }
 
-  onQueueUpdate (callback) {
-    this.onUpdate = callback
+  onUpdate (callback) {
+    this._callback = callback
   }
 
   async start () {
@@ -35,14 +35,6 @@ class OCRReader {
     }
     this._running = true
     this._tick()
-  }
-
-  updateInterval (ms) {
-    this.interval = ms
-    if (this._timer) {
-      clearTimeout(this._timer)
-      this._timer = setTimeout(() => this._tick(), ms)
-    }
   }
 
   _capture () {
@@ -62,7 +54,8 @@ class OCRReader {
           top: Math.round(h * CROP_PCT.top),
           width: Math.round(w * CROP_PCT.width),
           height: Math.round(h * CROP_PCT.height)
-        }
+        },
+        fromFivem: true
       }
     }
 
@@ -73,29 +66,37 @@ class OCRReader {
     const cap = monitor.captureImageSync()
     return {
       img: cap.toPngSync(),
-      crop: { left: 880, top: 400, width: 800, height: 280 }
+      crop: { left: 880, top: 400, width: 800, height: 280 },
+      fromFivem: false
     }
   }
 
   async _tick () {
     if (!this._running) return
 
+    let connected = false
+    let position = null
+
     try {
-      const { img, crop } = this._capture()
+      const result = this._capture()
+      connected = result.fromFivem
 
-      const { data } = await this._worker.recognize(img, {
-        rectangle: crop
-      })
-
-      const match = data.text.match(QUEUE_REGEX_HU) || data.text.match(QUEUE_REGEX_EN) || data.text.match(FALLBACK_REGEX)
-      if (match) {
-        const pos = parseInt(match[1], 10)
-        if (!isNaN(pos) && this.onUpdate) {
-          this.onUpdate(pos)
+      if (connected) {
+        const { data } = await this._worker.recognize(result.img, {
+          rectangle: result.crop
+        })
+        const match = data.text.match(QUEUE_REGEX_HU) || data.text.match(QUEUE_REGEX_EN) || data.text.match(FALLBACK_REGEX)
+        if (match) {
+          const pos = parseInt(match[1], 10)
+          if (!isNaN(pos)) position = pos
         }
       }
     } catch (err) {
       console.error('[OCRReader] Error:', err.message)
+    }
+
+    if (this._callback) {
+      this._callback({ connected, position })
     }
 
     this._timer = setTimeout(() => this._tick(), this.interval)

@@ -62,9 +62,9 @@ function toggleCollapsed () {
 function restartOCR (interval) {
   if (ocrReader) ocrReader.stop()
   ocrReader = new OCRReader({ interval, lang: 'hun' })
-  ocrReader.onQueueUpdate((position) => {
+  ocrReader.onUpdate((data) => {
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('queue-update', position)
+      mainWindow.webContents.send('overlay-update', data)
     }
   })
   ocrReader.start()

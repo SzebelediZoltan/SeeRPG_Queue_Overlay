@@ -1,8 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  onQueueUpdate: (callback) => {
-    ipcRenderer.on('queue-update', (_event, position) => callback(position))
+  onOverlayUpdate: (callback) => {
+    ipcRenderer.on('overlay-update', (_event, data) => callback(data))
   },
   closeApp: () => {
     ipcRenderer.send('close-app')
