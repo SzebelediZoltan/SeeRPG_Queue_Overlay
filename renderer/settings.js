@@ -29,6 +29,9 @@ window.electronAPI.getSettings().then((settings) => {
   sliderInterval.addEventListener('input', () => {
     const val = parseInt(sliderInterval.value, 10)
     intervalValue.textContent = val + ' mp'
+  })
+  sliderInterval.addEventListener('change', () => {
+    const val = parseInt(sliderInterval.value, 10)
     window.electronAPI.setSettings({ ocrInterval: val * 1000 })
   })
 
@@ -39,6 +42,9 @@ window.electronAPI.getSettings().then((settings) => {
   sliderOpacity.addEventListener('input', () => {
     const val = parseInt(sliderOpacity.value, 10)
     opacityValue.textContent = val + '%'
+  })
+  sliderOpacity.addEventListener('change', () => {
+    const val = parseInt(sliderOpacity.value, 10)
     window.electronAPI.setSettings({ overlayOpacity: val / 100 })
   })
 
