@@ -156,6 +156,7 @@ ipcMain.on('set-settings', (_event, updates) => {
   if (updates.ocrInterval || updates.ocrLanguage) {
     const interval = updates.ocrInterval || settingsStore.get('ocrInterval')
     const lang = updates.ocrLanguage || settingsStore.get('ocrLanguage')
+    console.log('[main] restartOCR with lang:', lang, 'interval:', interval)
     restartOCR({ interval, lang })
   }
 })
