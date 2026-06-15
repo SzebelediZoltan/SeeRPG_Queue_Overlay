@@ -21,5 +21,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   setSettings: (updates) => {
     ipcRenderer.send('set-settings', updates)
+  },
+  toggleCollapsed: () => {
+    ipcRenderer.send('toggle-collapsed')
+  },
+  onCollapsedChanged: (callback) => {
+    ipcRenderer.on('collapsed-changed', (_event, collapsed) => callback(collapsed))
   }
 })

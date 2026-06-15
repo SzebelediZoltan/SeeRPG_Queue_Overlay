@@ -5,31 +5,36 @@ const { SettingsStore } = require('./settings-store')
 
 const WIN_W = 240
 const WIN_H = 130
+const COLLAPSED_W = 80
+const COLLAPSED_H = 60
 const MARGIN = 10
 
 let mainWindow
 let settingsWindow
 let ocrReader
 let settingsStore
+let collapsed = false
 
-function getCoords (position) {
+function getCoords (position, isCollapsed) {
+  const w = isCollapsed ? COLLAPSED_W : WIN_W
+  const h = isCollapsed ? COLLAPSED_H : WIN_H
   const workArea = screen.getPrimaryDisplay().workArea
   const margin = MARGIN
   switch (position) {
     case 'top-left':
       return { x: margin, y: margin }
     case 'bottom-left':
-      return { x: margin, y: workArea.height - WIN_H - margin }
+      return { x: margin, y: workArea.height - h - margin }
     case 'bottom-right':
-      return { x: workArea.width - WIN_W - margin, y: workArea.height - WIN_H - margin }
+      return { x: workArea.width - w - margin, y: workArea.height - h - margin }
     default:
-      return { x: workArea.width - WIN_W - margin, y: margin }
+      return { x: workArea.width - w - margin, y: margin }
   }
 }
 
 function applyPosition (position) {
   settingsStore.set('overlayPosition', position)
-  const coords = getCoords(position)
+  const coords = getCoords(position, collapsed)
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.setPosition(Math.round(coords.x), Math.round(coords.y))
   }
@@ -38,6 +43,19 @@ function applyPosition (position) {
 function applyOpacity (opacity) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.setOpacity(opacity)
+  }
+}
+
+function toggleCollapsed () {
+  collapsed = !collapsed
+  const w = collapsed ? COLLAPSED_W : WIN_W
+  const h = collapsed ? COLLAPSED_H : WIN_H
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setSize(w, h)
+    const pos = settingsStore.get('overlayPosition')
+    const coords = getCoords(pos, collapsed)
+    mainWindow.setPosition(Math.round(coords.x), Math.round(coords.y))
+    mainWindow.webContents.send('collapsed-changed', collapsed)
   }
 }
 
@@ -140,6 +158,10 @@ ipcMain.on('set-settings', (_event, updates) => {
     const lang = updates.ocrLanguage || settingsStore.get('ocrLanguage')
     restartOCR({ interval, lang })
   }
+})
+
+ipcMain.on('toggle-collapsed', () => {
+  toggleCollapsed()
 })
 
 app.whenReady().then(() => {
