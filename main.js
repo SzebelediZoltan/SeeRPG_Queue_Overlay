@@ -121,6 +121,7 @@ function createSettingsWindow () {
 
   settingsWindow.loadFile('renderer/settings.html')
   settingsWindow.setIgnoreMouseEvents(false)
+  settingsWindow.setAlwaysOnTop(true, 'screen-saver')
 
   settingsWindow.on('closed', () => {
     settingsWindow = null
