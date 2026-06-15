@@ -1,6 +1,8 @@
 const { app, BrowserWindow } = require('electron')
+const { OCRReader } = require('./ocr-reader')
 
 let mainWindow
+let ocrReader
 
 function createWindow () {
   mainWindow = new BrowserWindow({
@@ -21,10 +23,19 @@ function createWindow () {
   mainWindow.loadFile('renderer/index.html')
 
   mainWindow.setIgnoreMouseEvents(true)
+
+  ocrReader = new OCRReader()
+  ocrReader.onQueueUpdate((position) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('queue-update', position)
+    }
+  })
+  ocrReader.start()
 }
 
 app.whenReady().then(createWindow)
 
 app.on('window-all-closed', () => {
+  if (ocrReader) ocrReader.stop()
   app.quit()
 })
