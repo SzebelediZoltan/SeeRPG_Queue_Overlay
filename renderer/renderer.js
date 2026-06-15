@@ -1,2 +1,5 @@
-// A renderer script – később IPC-n keresztül frissíti a queue pozíciót
-console.log('Queue Overlay renderer loaded')
+const positionEl = document.getElementById('position')
+
+window.electronAPI.onQueueUpdate((position) => {
+  positionEl.textContent = position
+})

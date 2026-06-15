@@ -1,5 +1,7 @@
-const { contextBridge } = require('electron')
+const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  // IPC kapcsolatokat később adjuk hozzá
+  onQueueUpdate: (callback) => {
+    ipcRenderer.on('queue-update', (_event, position) => callback(position))
+  }
 })
