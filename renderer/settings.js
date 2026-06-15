@@ -2,6 +2,8 @@ const btnClose = document.getElementById('btn-close-settings')
 const posBtns = document.querySelectorAll('.pos-btn')
 const sliderInterval = document.getElementById('slider-interval')
 const intervalValue = document.getElementById('interval-value')
+const sliderOpacity = document.getElementById('slider-opacity')
+const opacityValue = document.getElementById('opacity-value')
 
 btnClose.addEventListener('click', () => {
   window.close()
@@ -27,5 +29,15 @@ window.electronAPI.getSettings().then((settings) => {
     const val = parseInt(sliderInterval.value, 10)
     intervalValue.textContent = val + ' mp'
     window.electronAPI.setSettings({ ocrInterval: val * 1000 })
+  })
+
+  const pct = Math.round(settings.overlayOpacity * 100)
+  sliderOpacity.value = pct
+  opacityValue.textContent = pct + '%'
+
+  sliderOpacity.addEventListener('input', () => {
+    const val = parseInt(sliderOpacity.value, 10)
+    opacityValue.textContent = val + '%'
+    window.electronAPI.setSettings({ overlayOpacity: val / 100 })
   })
 })
