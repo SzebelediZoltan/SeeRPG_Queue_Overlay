@@ -13,6 +13,7 @@ const CROP_PCT = {
 class OCRReader {
   constructor (options = {}) {
     this.interval = options.interval || 8000
+    this.lang = options.lang || 'hun'
     this.onUpdate = null
     this._timer = null
     this._running = false
@@ -24,9 +25,17 @@ class OCRReader {
   }
 
   async start () {
-    this._worker = await Tesseract.createWorker('hun')
+    this._worker = await Tesseract.createWorker(this.lang)
     this._running = true
     this._tick()
+  }
+
+  updateInterval (ms) {
+    this.interval = ms
+    if (this._timer) {
+      clearTimeout(this._timer)
+      this._timer = setTimeout(() => this._tick(), ms)
+    }
   }
 
   _capture () {

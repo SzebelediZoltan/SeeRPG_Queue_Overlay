@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, screen } = require('electron')
 const path = require('path')
 const { OCRReader } = require('./ocr-reader')
+const { SettingsStore } = require('./settings-store')
 
 const WIN_W = 240
 const WIN_H = 130
@@ -9,7 +10,7 @@ const MARGIN = 10
 let mainWindow
 let settingsWindow
 let ocrReader
-let currentPosition = 'top-right'
+let settingsStore
 
 function getCoords (position) {
   const workArea = screen.getPrimaryDisplay().workArea
@@ -27,11 +28,28 @@ function getCoords (position) {
 }
 
 function applyPosition (position) {
-  currentPosition = position
+  settingsStore.set('overlayPosition', position)
   const coords = getCoords(position)
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.setPosition(Math.round(coords.x), Math.round(coords.y))
   }
+}
+
+function applyOpacity (opacity) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.setOpacity(opacity)
+  }
+}
+
+function restartOCR (options) {
+  if (ocrReader) ocrReader.stop()
+  ocrReader = new OCRReader(options)
+  ocrReader.onQueueUpdate((position) => {
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('queue-update', position)
+    }
+  })
+  ocrReader.start()
 }
 
 function createWindow () {
@@ -52,15 +70,14 @@ function createWindow () {
 
   mainWindow.loadFile('renderer/index.html')
   mainWindow.setIgnoreMouseEvents(false)
-  applyPosition('top-right')
 
-  ocrReader = new OCRReader()
-  ocrReader.onQueueUpdate((position) => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('queue-update', position)
-    }
-  })
-  ocrReader.start()
+  const savedPos = settingsStore.get('overlayPosition')
+  applyPosition(savedPos)
+  applyOpacity(settingsStore.get('overlayOpacity'))
+
+  const interval = settingsStore.get('ocrInterval')
+  const lang = settingsStore.get('ocrLanguage')
+  restartOCR({ interval, lang })
 }
 
 function createSettingsWindow () {
@@ -71,7 +88,7 @@ function createSettingsWindow () {
 
   settingsWindow = new BrowserWindow({
     width: 340,
-    height: 280,
+    height: 340,
     frame: false,
     transparent: true,
     alwaysOnTop: true,
@@ -106,10 +123,29 @@ ipcMain.on('set-position', (_event, position) => {
 })
 
 ipcMain.handle('get-position', () => {
-  return currentPosition
+  return settingsStore.get('overlayPosition')
 })
 
-app.whenReady().then(createWindow)
+ipcMain.handle('get-settings', () => {
+  return settingsStore.getAll()
+})
+
+ipcMain.on('set-settings', (_event, updates) => {
+  settingsStore.setAll(updates)
+
+  if (updates.overlayPosition) applyPosition(updates.overlayPosition)
+  if (updates.overlayOpacity) applyOpacity(updates.overlayOpacity)
+  if (updates.ocrInterval || updates.ocrLanguage) {
+    const interval = updates.ocrInterval || settingsStore.get('ocrInterval')
+    const lang = updates.ocrLanguage || settingsStore.get('ocrLanguage')
+    restartOCR({ interval, lang })
+  }
+})
+
+app.whenReady().then(() => {
+  settingsStore = new SettingsStore(app.getPath('userData'))
+  createWindow()
+})
 
 app.on('window-all-closed', () => {
   if (ocrReader) ocrReader.stop()
