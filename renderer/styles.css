@@ -8,20 +8,59 @@ body {
   background: transparent;
   overflow: hidden;
   font-family: 'Segoe UI', Arial, sans-serif;
-  -webkit-app-region: no-drag;
+  pointer-events: none;
 }
 
 #overlay {
-  width: 200px;
-  height: 100px;
+  width: 240px;
+  height: 130px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   background: rgba(0, 0, 0, 0.6);
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(4px);
+}
+
+#top-bar {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px 0;
+  height: 24px;
+}
+
+#top-bar-spacer {
+  flex: 1;
+}
+
+.top-btn {
+  pointer-events: auto;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0;
+}
+
+.top-btn:hover {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+#content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: -4px;
 }
 
 #position {

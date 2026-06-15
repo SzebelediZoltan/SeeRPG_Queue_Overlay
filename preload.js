@@ -3,5 +3,11 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electronAPI', {
   onQueueUpdate: (callback) => {
     ipcRenderer.on('queue-update', (_event, position) => callback(position))
+  },
+  closeApp: () => {
+    ipcRenderer.send('close-app')
+  },
+  openSettings: () => {
+    ipcRenderer.send('open-settings')
   }
 })
